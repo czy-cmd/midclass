@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>表扬信专属码验证 · 班级 · 纪</title>
+<meta name="description" content="输入表扬信左下角专属码后 6 位，即可核验这封表扬信的全部信息。">
+<link rel="icon" href="badge16.jpg">
+<style>
+  :root{
+    --brand:#1F4E46; --brand-2:#2E9E8B; --brand-soft:#E2F1EE;
+    --ink:#1D2B29; --ink-2:#5E706D; --ink-3:#8CA09D; --line:#E3ECEA;
+    --bg:#F3F7F6; --panel:#FFFFFF; --danger:#D96459;
+    --shadow:0 10px 30px rgba(31,78,70,.10),0 2px 6px rgba(31,78,70,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;padding:28px 16px 40px;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    color:var(--ink);font-size:15px;line-height:1.6;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #E7F4F1 0%, rgba(231,244,241,0) 70%),
+      var(--bg);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:560px}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px}
+  .brand img{width:96px;height:96px;border-radius:50%;background:#fff;padding:4px;box-shadow:var(--shadow)}
+  .brand h1{font-size:21px;margin:2px 0 0;letter-spacing:1px;color:var(--brand)}
+  .brand p{margin:0;font-size:12.5px;color:var(--ink-3);letter-spacing:.5px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px 20px 18px}
+  .label{font-size:13px;color:var(--ink-2);font-weight:700;margin-bottom:8px;display:block}
+  .row{display:flex;gap:10px}
+  input[type=text]{
+    flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);
+    font-size:20px;font-weight:800;letter-spacing:6px;text-transform:uppercase;color:var(--brand);
+    font-family:ui-monospace,Menlo,Consolas,monospace;background:#FBFDFC;outline:none;
+    transition:border-color .16s,box-shadow .16s;
+  }
+  input[type=text]::placeholder{letter-spacing:2px;font-size:16px;font-weight:600;color:#B9C9C6}
+  input[type=text]:focus{border-color:var(--brand-2);box-shadow:0 0 0 4px rgba(46,158,139,.14)}
+  button{
+    flex:none;padding:0 22px;border:0;border-radius:12px;background:var(--brand);color:#fff;
+    font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:1px;
+    transition:transform .12s,background .16s;
+  }
+  button:hover{background:#173B35}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.6;cursor:default}
+  .hint{margin-top:12px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+  .result{margin-top:18px}
+  .rc{border-radius:16px;padding:16px 18px;border:1px solid var(--line);animation:rise .32s cubic-bezier(.22,1,.36,1) both}
+  .rc.ok{border-color:rgba(46,158,139,.45);background:linear-gradient(180deg,#F2FBF8,#FFFFFF);box-shadow:0 10px 26px rgba(31,78,70,.08)}
+  .rc.bad{border-color:rgba(217,100,89,.42);background:linear-gradient(180deg,#FDF3F2,#FFFFFF)}
+  .rc.idle{background:#FBFDFC}
+  .state{font-weight:800;font-size:15px;color:var(--brand);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .rc.bad .state{color:var(--danger)}
+  .state i{font-style:normal;display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--brand-2);color:#fff;align-items:center;justify-content:center;font-size:13px;flex:none}
+  .rc.bad .state i{background:var(--danger)}
+  .flex{display:flex;gap:16px;align-items:center}
+  .flex img{width:74px;height:74px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 2px 10px rgba(31,78,70,.16);flex:none}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px;flex:1}
+  .cell span{display:block;font-size:11.5px;color:var(--ink-3)}
+  .cell b{display:block;font-size:15px;color:var(--ink);letter-spacing:.4px;word-break:break-all}
+  .foot{margin-top:14px;padding-top:11px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink-3);line-height:1.65}
+  .tip{font-size:13px;color:var(--ink-2);line-height:1.75}
+  .page-foot{margin-top:22px;text-align:center;font-size:11.5px;color:var(--ink-3);line-height:1.9}
+  .page-foot b{color:var(--ink-2)}
+  .badge-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--brand-2);margin:0 5px;vertical-align:middle}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (max-width:520px){
+    .brand img{width:82px;height:82px}
+    .brand h1{font-size:19px}
+    .card{padding:16px;border-radius:16px}
+    .grid{grid-template-columns:1fr 1fr}
+    .flex img{width:62px;height:62px}
+    button{padding:0 16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="badge16.jpg" alt="16班班徽">
+    <h1>表扬信专属码验证</h1>
+    <p>班级 · 纪 GA version 2.0.0<span class="badge-dot"></span>16 班</p>
+  </div>
+
+  <div class="card">
+    <label class="label" for="code">专属码后 6 位</label>
+    <div class="row">
+      <input id="code" type="text" maxlength="12" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 7K3Q9M" aria-label="表扬信专属码后 6 位">
+      <button id="go">验证</button>
+    </div>
+    <div class="hint">专属码印在表扬信左下角，格式为「GA version 2.0.0 - 日期 - 姓名 - 学号 - 编码」，取最后的 6 位。</div>
+
+    <div id="result" class="result" aria-live="polite">
+      <div class="rc idle"><div class="tip">输入专属码后 6 位即可查看这封表扬信的姓名、学号、名次、分数与发信日期。</div></div>
+    </div>
+  </div>
+
+  <div class="page-foot">
+    班级 · 纪——班级管理系统<br>
+    研发：<b>czy</b> · 审核：<b>班主任朱子贤</b> · 记录：<b>班级全体管理员</b>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CODES = null, LOADED = false;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function norm(v){ return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+  function fetchCodes(){
+    return fetch('codes.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){
+        CODES = (j && Array.isArray(j.codes)) ? j.codes : [];
+        LOADED = true;
+        return CODES;
+      })
+      .catch(function(){ CODES = null; LOADED = false; return null; });
+  }
+
+  function find(q){
+    if(!CODES || !q) return null;
+    var i;
+    for(i = 0; i < CODES.length; i++){
+      if(norm(CODES[i].c) === q) return CODES[i];
+    }
+    for(i = 0; i < CODES.length; i++){
+      if(norm(CODES[i].c).slice(-6) === q) return CODES[i];
+    }
+    return null;
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function show(kind, html, sub){
+    var box = $('result');
+    box.innerHTML = '<div class="rc ' + kind + '">' + html + (sub || '') + '</div>';
+  }
+
+  function okCard(rec){
+    var rows = [
+      ['姓名', rec.n || '（未填写）'],
+      ['学号', rec.no ? rec.no + ' 号' : '—'],
+      ['稳定排名', rec.r ? '第 ' + rec.r + ' 名' : '—'],
+      ['获奖总分', (rec.s === 0 || rec.s) ? rec.s + ' 分' : '—'],
+      ['发信日期', rec.d || '—'],
+      ['专属码', norm(rec.c)]
+    ];
+    var cells = rows.map(function(x){
+      return '<div class="cell"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>';
+    }).join('');
+    return '<div class="state"><i>✓</i>验证通过 · 该表扬信真实有效</div>' +
+      '<div class="flex"><img src="badge16.jpg" alt="班徽"><div class="grid">' + cells + '</div></div>' +
+      '<div class="foot">本页由「班级 · 纪」提供，仅用于核对表扬信信息，不作为加分凭证。</div>';
+  }
+
+  function verify(){
+    var q = norm($('code').value);
+    if(!q){
+      show('idle', '<div class="tip">请先输入专属码后 6 位。</div>');
+      return;
+    }
+    if(q.length < 4){
+      show('bad', '<div class="state"><i>!</i>编码位数不足</div><div class="tip">请完整输入专属码的 6 位字符（字母与数字）。</div>');
+      return;
+    }
+    if(!LOADED){
+      show('bad', '<div class="state"><i>!</i>验证数据未加载</div><div class="tip">当前无法读取 codes.json，请检查网络后刷新页面重试。</div>');
+      fetchCodes();
+      return;
+    }
+    var rec = find(q);
+    if(rec){
+      show('ok', okCard(rec));
+    }else{
+      show('bad', '<div class="state"><i>×</i>未通过验证</div><div class="tip">编码表中没有与 <b>' + esc(q) + '</b> 匹配的表扬信。请核对左下角专属码后 6 位；若确认无误，请联系班主任核实。</div>');
+    }
+  }
+
+  $('go').addEventListener('click', verify);
+  $('code').addEventListener('keydown', function(e){ if(e.key === 'Enter') verify(); });
+  $('code').addEventListener('input', function(){
+    var v = norm($('code').value).slice(0, 12);
+    if($('code').value !== v) $('code').value = v;
+  });
+
+  fetchCodes().then(function(){
+    var q = norm(new URLSearchParams(location.search).get('c') || '');
+    if(q){ $('code').value = q.slice(-6); verify(); }
+  });
+})();
+</script>
+</body>
+</html>
